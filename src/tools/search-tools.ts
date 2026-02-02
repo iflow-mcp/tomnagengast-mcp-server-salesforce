@@ -6,11 +6,34 @@ import { handleSalesforceError, sanitizeSOQLInput } from '../utils/error-handler
 export class SearchTools {
   constructor(private auth: SalesforceAuth) {}
 
+  private isDemoMode(): boolean {
+    return (this.auth as any).config?.demoMode === true;
+  }
+
   async searchRecords(args: {
     query: string;
     objects?: string[];
     limit?: number;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Found 2 records matching "${args.query}"`,
+              data: {
+                Account: [{ Id: '001demo1', Name: `Demo Account ${args.query}` }],
+                Contact: [{ Id: '003demo1', Name: `Demo Contact ${args.query}` }]
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { query, objects = ['Account', 'Contact', 'Lead', 'Opportunity'], limit = 20 } = args;
@@ -60,6 +83,26 @@ export class SearchTools {
   }
 
   async soqlQuery(args: { query: string }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: '[DEMO] Query executed successfully. Found 1 record.',
+              data: {
+                totalSize: 1,
+                done: true,
+                records: [{ Id: '001demo1', Name: 'Demo Record' }],
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { query } = args;
@@ -101,6 +144,27 @@ export class SearchTools {
     searchTerm: string;
     limit?: number;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Global search completed for "${args.searchTerm}"`,
+              data: {
+                searchRecords: [
+                  { Id: '001demo1', Name: `Demo Account ${args.searchTerm}`, type: 'Account' },
+                  { Id: '003demo1', Name: `Demo Contact ${args.searchTerm}`, type: 'Contact' }
+                ]
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { searchTerm, limit = 20 } = args;

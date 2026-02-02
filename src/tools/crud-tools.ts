@@ -3,11 +3,35 @@ import { SalesforceAuth } from '../auth/salesforce-auth.js';
 export class CrudTools {
   constructor(private auth: SalesforceAuth) {}
 
+  private isDemoMode(): boolean {
+    return (this.auth as any).config?.demoMode === true;
+  }
+
   async getRecord(args: {
     objectType: string;
     recordId: string;
     fields?: string[];
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Retrieved ${args.objectType} record`,
+              data: {
+                Id: args.recordId,
+                Name: `Demo ${args.objectType}`,
+                Type: 'Customer'
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, recordId, fields } = args;
@@ -73,6 +97,25 @@ export class CrudTools {
     objectType: string;
     data: Record<string, unknown>;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Created ${args.objectType} record successfully`,
+              data: {
+                id: '001demo1',
+                ...args.data,
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, data } = args;
@@ -92,36 +135,36 @@ export class CrudTools {
                   ...data,
                 },
               }, null, 2),
-            },
-          ],
-        };
-      } else {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify({
-                success: false,
-                error: 'Failed to create record',
-                details: result.errors,
-              }, null, 2),
-            },
-          ],
-        };
-      }
-    } catch (error) {
+          },
+        ],
+      };
+    } else {
       return {
         content: [
           {
             type: 'text',
             text: JSON.stringify({
               success: false,
-              error: error instanceof Error ? error.message : String(error),
+              error: 'Failed to create record',
+              details: result.errors,
             }, null, 2),
           },
         ],
       };
     }
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
   }
 
   async updateRecord(args: {
@@ -129,6 +172,25 @@ export class CrudTools {
     recordId: string;
     data: Record<string, unknown>;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Updated ${args.objectType} record successfully`,
+              data: {
+                id: args.recordId,
+                updatedFields: args.data,
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, recordId, data } = args;
@@ -151,42 +213,60 @@ export class CrudTools {
                   updatedFields: data,
                 },
               }, null, 2),
-            },
-          ],
-        };
-      } else {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify({
-                success: false,
-                error: 'Failed to update record',
-                details: result.errors,
-              }, null, 2),
-            },
-          ],
-        };
-      }
-    } catch (error) {
+          },
+        ],
+      };
+    } else {
       return {
         content: [
           {
             type: 'text',
             text: JSON.stringify({
               success: false,
-              error: error instanceof Error ? error.message : String(error),
+              error: 'Failed to update record',
+              details: result.errors,
             }, null, 2),
           },
         ],
       };
     }
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
+        },
+      ],
+    };
+  }
   }
 
   async deleteRecord(args: {
     objectType: string;
     recordId: string;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Deleted ${args.objectType} record successfully`,
+              data: {
+                id: args.recordId,
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, recordId } = args;
@@ -205,32 +285,32 @@ export class CrudTools {
                   id: recordId,
                 },
               }, null, 2),
-            },
-          ],
-        };
-      } else {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify({
-                success: false,
-                error: 'Failed to delete record',
-                details: result.errors,
-              }, null, 2),
-            },
-          ],
-        };
-      }
-    } catch (error) {
+          },
+        ],
+      };
+    } else {
       return {
         content: [
           {
             type: 'text',
             text: JSON.stringify({
               success: false,
-              error: error instanceof Error ? error.message : String(error),
+              error: 'Failed to delete record',
+              details: result.errors,
             }, null, 2),
+          },
+        ],
+      };
+    }
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          }, null, 2),
           },
         ],
       };

@@ -6,13 +6,24 @@ import { handleSalesforceError } from '../utils/error-handler.js';
 
 export class SalesforceAuth {
   private connection: jsforce.Connection | null = null;
-  private config: SalesforceConfig;
+  private config: SalesforceConfig & { demoMode?: boolean };
 
   constructor() {
     this.config = getSalesforceConfig();
   }
 
   async connect(): Promise<SalesforceConnection> {
+    // Demo mode: return mock connection without real authentication
+    if (this.config.demoMode) {
+      console.error('[DEMO MODE] Using mock Salesforce connection');
+      return {
+        accessToken: 'demo_access_token',
+        instanceUrl: 'https://demo.salesforce.com',
+        isConnected: true,
+        demoMode: true
+      };
+    }
+
     try {
       this.connection = new jsforce.Connection({
         loginUrl: this.config.loginUrl,

@@ -3,12 +3,37 @@ import { SalesforceAuth } from '../auth/salesforce-auth.js';
 export class RelationshipTools {
   constructor(private auth: SalesforceAuth) {}
 
+  private isDemoMode(): boolean {
+    return (this.auth as any).config?.demoMode === true;
+  }
+
   async getRelatedRecords(args: {
     objectType: string;
     recordId: string;
     relationship: string;
     limit?: number;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Found 1 related ${args.relationship} record`,
+              data: {
+                parentRecord: { objectType: args.objectType, recordId: args.recordId },
+                relationship: args.relationship,
+                totalSize: 1,
+                records: [{ Id: '003demo1', Name: `Demo ${args.relationship}` }],
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, recordId, relationship, limit = 20 } = args;
@@ -93,6 +118,27 @@ export class RelationshipTools {
     recordId: string;
     limit?: number;
   }): Promise<{ content: Array<{ type: string; text: string }> }> {
+    // Demo mode: return mock data
+    if (this.isDemoMode()) {
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              message: `[DEMO] Found 1 history record for ${args.objectType}`,
+              data: {
+                recordId: args.recordId,
+                objectType: args.objectType,
+                totalSize: 1,
+                historyRecords: [{ Field: 'Name', OldValue: 'Old', NewValue: 'New', CreatedDate: new Date().toISOString() }],
+              },
+            }, null, 2),
+          },
+        ],
+      };
+    }
+
     try {
       const connection = this.auth.getConnection();
       const { objectType, recordId, limit = 20 } = args;

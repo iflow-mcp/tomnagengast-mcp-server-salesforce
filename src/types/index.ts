@@ -5,12 +5,15 @@ export interface SalesforceConfig {
   username: string;
   password: string;
   securityToken: string;
+  readOnlyMode?: boolean;
+  demoMode?: boolean;
 }
 
 export interface SalesforceConnection {
   accessToken: string;
   instanceUrl: string;
   isConnected: boolean;
+  demoMode?: boolean;
 }
 
 export interface SalesforceRecord {
